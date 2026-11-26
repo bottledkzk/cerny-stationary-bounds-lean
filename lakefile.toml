@@ -1,0 +1,12 @@
+name = "cerny_stationary_bounds"
+version = "0.1.0"
+defaultTargets = ["CernyBounds"]
+
+[[require]]
+name = "CernyQELean"
+git = "https://github.com/david44hello/paper_cerny-1969-conjecture-quasi-eulerian.git"
+rev = "43f4cba51949747059edc0943c50c545bc9cf387"
+subDir = "lean"
+
+[[lean_lib]]
+name = "CernyBounds"
