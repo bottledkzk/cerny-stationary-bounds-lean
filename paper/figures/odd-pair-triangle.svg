@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="304" height="146" viewBox="0 0 304 146" role="img" aria-labelledby="title desc">
+  <title id="title">三个短词生成的奇环</title>
+  <desc id="desc">空词连接 x 和 y，b 连接 x 和 s，b 的平方连接 s 和 y。</desc>
+  <g fill="none" stroke="#245456" stroke-width="2.4" stroke-linejoin="round">
+    <path d="M 47 107 L 152 24 L 257 107 Z"/>
+  </g>
+  <g fill="#fff" stroke="#245456" stroke-width="2.1">
+    <circle cx="47" cy="107" r="14"/>
+    <circle cx="152" cy="24" r="14"/>
+    <circle cx="257" cy="107" r="14"/>
+  </g>
+  <g font-family="Cambria, Georgia, serif" font-style="italic" text-anchor="middle" fill="#162e30" font-size="22">
+    <text x="47" y="113">x</text>
+    <text x="152" y="30">s</text>
+    <text x="257" y="113">y</text>
+    <text x="83" y="61">b</text>
+    <text x="222" y="61">b<tspan font-style="normal" font-size="13" dy="-8">2</tspan></text>
+    <text x="152" y="132">ε</text>
+  </g>
+</svg>

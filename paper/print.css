@@ -1,0 +1,85 @@
+@page {
+  size: A4;
+  margin: 19mm 22mm 19mm;
+  @top-left {
+    content: "平稳权重与复位词长度";
+    font: 8pt "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    color: #476163;
+  }
+  @top-right {
+    content: "2026 年 11 月";
+    font: 8pt "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    color: #476163;
+  }
+  @bottom-center {
+    content: counter(page) " / " counter(pages);
+    font: 9pt Cambria, "Liberation Serif", serif;
+    color: #455458;
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: #192022;
+  font: 11pt/1.62 Cambria, "Noto Serif SC", "Noto Serif CJK SC", SimSun, serif;
+  line-break: strict;
+  print-color-adjust: exact;
+}
+.paper-page + .paper-page { break-before: page; }
+.paper-page[id^="chapter-"] { font-size: 12pt; line-height: 1.72; }
+#references { font-size: 11.5pt; line-height: 1.65; }
+h1, h2, h3 {
+  color: #182e30;
+  font-family: "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  break-after: avoid;
+}
+h1 { margin: 0 0 3pt; font-size: 22pt; line-height: 1.36; }
+h1 + p {
+  margin: 0 0 3pt;
+  font: italic 13pt/1.4 Cambria, Georgia, serif;
+  color: #35474a;
+}
+h1 + p + p {
+  margin: 0 0 15pt;
+  padding-bottom: 8pt;
+  border-bottom: 0.7pt solid #789192;
+  font-size: 9pt;
+  color: #415253;
+}
+h2 {
+  margin: 13pt 0 8pt;
+  padding-bottom: 4pt;
+  border-bottom: 0.65pt solid #7a9291;
+  font-size: 16pt;
+  line-height: 1.4;
+}
+.paper-page > h2:first-child { margin-top: 0; }
+h3 { margin: 14pt 0 6pt; font-size: 12pt; }
+p { margin: 0 0 6.5pt; }
+p, li { orphans: 2; widows: 2; }
+strong { color: #1a3536; }
+a { color: #205759; text-decoration: underline; text-decoration-thickness: 0.45pt; white-space: nowrap; }
+math { font-family: "Cambria Math", "STIX Two Math", math; }
+.math-ending { white-space: nowrap; }
+math[display="block"] { margin: 9pt 0; break-inside: avoid; }
+code { font: 0.91em Consolas, "Liberation Mono", monospace; }
+figure { margin: 9pt 0 10pt; text-align: center; break-inside: avoid; }
+figure img { width: 67mm; height: auto; display: block; margin: 0 auto 3pt; }
+figcaption { font-size: 9pt; color: #3b4b4d; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 6pt 0 10pt;
+  border-top: 1pt solid #38585a;
+  border-bottom: 0.75pt solid #38585a;
+  font-size: 10pt;
+  line-height: 1.45;
+  break-inside: avoid;
+}
+thead { background: #f0f4f3; border-bottom: 0.6pt solid #99abaa; }
+th, td { padding: 3pt 5pt; }
+th { font-weight: 600; }
+ol, ul { margin: 1pt 0 8pt; padding-left: 1.65em; }
+li { margin-bottom: 4pt; }
+li p { margin-bottom: 0; }
