@@ -12,6 +12,8 @@ $$
 
 ## 证明与可复算结果
 
+若正整数平稳向量恰有两个奇数坐标，且某个长 $d$ 的词将这两个状态合并，则去掉一个状态后总权重至多为 $2(n-1)$、且 $2^{d+2}\le n+1$ 时，同样有 $\mathrm{rt}(A)\le(n-1)^2$。也可用短词作用于这两个状态所得的状态对组成非二分图来检验。充分条件和一个无法满足其总权重条件的 16 状态实例均有 Lean 证明。补记另给出三个准欧拉配置在更宽距离条件下的书面证明。[奇权状态与二次界](paper/parity.md) · [Lean 证明](CernyBounds/Parity.lean)
+
 设 $L$ 为从单点权重起、低于全体状态总权重的不同子集权重数。逆像扩张时，每一步都达到一个更大的权重。对每个整数 $2\le j\le n$，最短复位长度满足
 
 $$
@@ -28,7 +30,8 @@ $$
 | [TwoWeights.lean](CernyBounds/TwoWeights.lean) | 两值权重的表示与粗略估计的 $n\ge17$ 推论 |
 | [Example.lean](CernyBounds/Example.lean) | 九状态例子的平稳方程、28 步复位词与定理实例 |
 | [Barrier.lean](CernyBounds/Barrier.lean) | 经典例子的全部正平稳向量、402 的限制与 256 步复位词 |
-| [verify.py](verify.py) | 九状态及两个 17 状态实例的最短词、三状态双字母表的完整枚举 |
+| [RunLengths.lean](CernyBounds/RunLengths.lean) | 16 状态实例在所有正字母概率下的整数权重限制与精确复位阈值 2 |
+| [verify.py](verify.py) | 最短复位词、奇权状态对的合并距离、三个 15 状态实例的所有子集代价、三状态双字母表的完整枚举 |
 
 ## 本地复现
 

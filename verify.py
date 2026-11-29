@@ -65,6 +65,123 @@ def check_stationarity(letters, weights):
         assert incoming == len(letters) * weights[target]
 
 
+def pair_distance(letters, x, y):
+    """BFS on unordered state pairs, including the diagonal."""
+    queue = deque([(tuple(sorted((x, y))), 0)])
+    seen = {queue[0][0]}
+    while queue:
+        (x, y), distance = queue.popleft()
+        if x == y:
+            return distance
+        for letter in letters:
+            pair = tuple(sorted((letter[x], letter[y])))
+            if pair not in seen:
+                seen.add(pair)
+                queue.append((pair, distance + 1))
+    return None
+
+
+def inverse_change_costs(letters, weights):
+    """Shortest length that changes each subset's mass, using exact integers."""
+    count = 1 << len(weights)
+    masses = [0] * count
+    neutral_parents = [[] for _ in range(count)]
+    costs = [None] * count
+    for mask in range(1, count):
+        bit = mask & -mask
+        masses[mask] = masses[mask ^ bit] + weights[bit.bit_length() - 1]
+    for letter in letters:
+        fibres = [0] * len(weights)
+        for state, target in enumerate(letter):
+            fibres[target] |= 1 << state
+        preimages = [0] * count
+        for mask in range(1, count):
+            bit = mask & -mask
+            pre = preimages[mask ^ bit] | fibres[bit.bit_length() - 1]
+            preimages[mask] = pre
+            if masses[mask] == masses[pre]:
+                neutral_parents[pre].append(mask)
+            else:
+                costs[mask] = 1
+    queue = deque(i for i, cost in enumerate(costs) if cost == 1)
+    while queue:
+        mask = queue.popleft()
+        for pred in neutral_parents[mask]:
+            if costs[pred] is None:
+                costs[pred] = costs[mask] + 1
+                queue.append(pred)
+    return masses, costs
+
+
+def parity_checks():
+    n = 15
+    fixed = tuple(range(2, n))
+    chain = (*range(3, n), 1)
+    light = (1, 1, *([2] * (n-2)))
+    mixed = (3, 1, *([2] * (n-2)))
+    examples = [
+        (((2, 0) + fixed, (0, 2) + chain), light, 58),
+        (((2, 0) + fixed, (2, 0) + chain), light, 92),
+        (((2, 0) + chain, (0, 2, 0) + tuple(range(3, n))), mixed, 38),
+    ]
+    for i, (letters, weights, expected) in enumerate(examples, 1):
+        check_stationarity(letters, weights)
+        assert all({t[0], t[1]} == {0, 2} for t in letters)
+        d = pair_distance(letters, 0, 1)
+        assert d == 2
+        q = weights.index(max(weights))
+        budget = (sum(weights) - weights[q] + 1) // 2
+        bound = min(budget * (n-j+d) + 2**j-2 for j in range(2, n+1))
+        assert bound == (183 if weights == light else 196)
+        old = suffix_bound(n, len(levels(weights, q)))
+        assert old == (290 if weights == light else 300)
+
+        masses, costs = inverse_change_costs(letters, weights)
+        for mass, cost in zip(masses[1:-1], costs[1:-1]):
+            if mass % 2:
+                assert cost <= d
+            elif weights == light:
+                assert cost <= max(mass//2, n-1-mass//2)
+            else:
+                assert cost <= max(1, mass//2-1, n-mass//2-1)
+        word = shortest_reset(letters)
+        assert len(word) == expected and is_reset(letters, word)
+        print(f"15-state case {i}: pair distance {d}, old bound {old}, parity bound {bound}, shortest {expected}")
+
+    delayed = ((2, 0, *range(3, n), 2), (2, 0, *range(3, n), 1))
+    check_stationarity(delayed, light)
+    assert pair_distance(delayed, 0, 1) == 92
+    word = shortest_reset(delayed)
+    assert len(word) == 170 and is_reset(delayed, word)
+    masses, costs = inverse_change_costs(delayed, light)
+    maxima = {}
+    for mass, cost in zip(masses[1:-1], costs[1:-1]):
+        if mass >= max(light):
+            maxima[mass] = max(maxima.get(mass, 0), cost)
+    assert sum(maxima.values()) == 243
+    print("15-state delayed pair: shortest pair merge 92, sum of mass maxima 243, shortest reset 170")
+
+    triangle = ((2, 0, *range(3, n), 2), (2, 0, 1, *range(3, n)))
+    check_stationarity(triangle, light)
+    b = triangle[1]
+    pair_images = [{0, 1}, {b[0], b[1]}, {b[b[0]], b[b[1]]}]
+    assert pair_images == [{0, 1}, {0, 2}, {1, 2}]
+    assert pair_distance(triangle, 0, 1) == 17
+    masses, costs = inverse_change_costs(triangle, light)
+    assert all(cost <= 2 for mass, cost in zip(masses, costs) if mass % 2)
+    word = shortest_reset(triangle)
+    assert len(word) == 38 and is_reset(triangle, word)
+    print("15-state triangle: odd-pair graph has a triangle at depth 2, pair merge 17, shortest reset 38")
+
+    cap = 8
+    runs = tuple(tuple(b * cap + (min(q % cap + 1, cap - 1) if q // cap == b else 0)
+                       for q in range(2*cap)) for b in range(2))
+    check_stationarity(runs, (64, 32, 16, 8, 4, 2, 1, 1)*2)
+    word = shortest_reset(runs)
+    assert len(word) == 2 and is_reset(runs, word)
+    print("16-state run-length automaton: shortest reset 2; fair integer weights checked")
+
+
 def three_state_check():
     """Enumerate every labelled ordered pair of letters on three states."""
     letters = list(product(range(3), repeat=3))
@@ -138,6 +255,7 @@ def main():
     assert count == 31 and best_bound(n, count) == 424
     assert suffix_bound(n, count) == 402
     print(f"C_17: {count} levels, suffix bound 402, separate tier bound 424, shortest {len(word)}")
+    parity_checks()
 
 
 if __name__ == "__main__":

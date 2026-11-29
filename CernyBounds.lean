@@ -1,6 +1,8 @@
 import CernyBounds.TwoWeights
 import CernyBounds.Barrier
 import CernyBounds.Example
+import CernyBounds.Parity
+import CernyBounds.RunLengths
 
 open Lean in
 run_cmd do
@@ -12,7 +14,10 @@ run_cmd do
     ``CernyBounds.tierSum_closed, ``CernyBounds.same_mass_at_cost,
     ``CernyBounds.rt_le_suffix_tiers, ``CernyBounds.reset_of_suffix_excess,
     ``CernyBounds.reset_of_suffix_excess_two, ``CernyBounds.reset_of_three_doubled_nine,
-    ``CernyBounds.Benchmark.suffix_barrier]
+    ``CernyBounds.Benchmark.suffix_barrier, ``CernyBounds.rt_le_mass_budgets,
+    ``CernyBounds.rt_le_parity, ``CernyBounds.even_pre_of_merge, ``CernyBounds.reset_of_short_odd_pair,
+    ``CernyBounds.reset_of_short_odd_orbit, ``CernyBounds.reset_of_odd_three_cycle,
+    ``CernyBounds.RunLengths.remaining_mass, ``CernyBounds.RunLengths.threshold_two]
   for result in results do
     for axiomName in ← collectAxioms result do
       unless allowed.contains axiomName do
@@ -29,3 +34,8 @@ run_cmd do
 #print axioms CernyBounds.reset_of_suffix_excess_two
 #print axioms CernyBounds.reset_of_three_doubled_nine
 #print axioms CernyBounds.Benchmark.suffix_barrier
+#print axioms CernyBounds.reset_of_short_odd_pair
+#print axioms CernyBounds.reset_of_short_odd_orbit
+#print axioms CernyBounds.reset_of_odd_three_cycle
+#print axioms CernyBounds.RunLengths.remaining_mass
+#print axioms CernyBounds.RunLengths.threshold_two

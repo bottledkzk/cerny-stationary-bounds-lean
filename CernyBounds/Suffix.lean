@@ -34,23 +34,23 @@ theorem same_mass_at_cost (A : Automaton Q S) (α : Q → ℝ) (K : Finset Q) (c
       exact changed (same_u.trans same.symm)
     exact_mod_cast length_needed
 
-/-- With a cut at n-j, each extra unit can be charged to a different set of cost
-at least n-j+1. This uses both the mass and the cost to identify a charge. -/
-theorem rt_le_suffix_tiers (A : Automaton Q S) (sync : A.Synchronizing)
+/-- Excess over the cut n-j along one extension process, before choosing a budget
+for the part of each cost below the cut. -/
+theorem process_suffix_excess (A : Automaton Q S) (sync : A.Synchronizing)
     (p : S → ℝ) (hp : IsLetterWeights p) (α : Q → ℝ) (positive : ∀ q, 0 < α q)
-    (stationary : A.IsStationary p α) (q₀ : Q) (j : ℕ) (hj : 2 ≤ j) (hjn : j ≤ Fintype.card Q) :
-    A.rt ≤ (((massLevels α q₀).card * (Fintype.card Q-j) + (2^j-2) : ℕ) : ℕ∞) := by
+    (stationary : A.IsStationary p α) (q₀ : Q) (j : ℕ) (hj : 2 ≤ j) (hjn : j ≤ Fintype.card Q)
+    (K : ℕ → Finset Q) (w : ℕ → List S) (J : ℕ) (start : K 0 = {q₀})
+    (process : A.IsProcess α K w J) :
+    (∑ i ∈ Finset.range J, ((w i).length - (Fintype.card Q - j))) ≤ 2^j - 2 := by
   classical
   let h := Fintype.card Q - j
   let pool := Finset.univ.filter (fun T : Finset Q =>
     T.Nonempty ∧ T ≠ Finset.univ ∧ ((h+1 : ℕ) : ℕ∞) ≤ A.cost α T)
   have pool_bound : pool.card ≤ 2^j-2 := lem_2_4_proved A sync
     (lem_2_1_proved A sync p hp α stationary positive) α positive j hj hjn
-  obtain ⟨K, w, J, start, process⟩ := sec54_process_exists_proved A sync p hp α stationary
-    positive {q₀} (Finset.singleton_nonempty _)
-  obtain ⟨rising, _, _, _, reset, _⟩ := sec54_process_props_proved A α positive K w J process
+  obtain ⟨rising, _⟩ := sec54_process_props_proved A α positive K w J process
     (by simp [start])
-  obtain ⟨members, stages⟩ := stage_levels α q₀ K J start process.2 rising
+  obtain ⟨members, _⟩ := stage_levels α q₀ K J start process.2 rising
   let c := fun i => (w i).length
   let bucket := fun i => pool.filter (fun T => wt α T = wt α (K i))
   have per (i : ℕ) (hi : i < J) : c i - h ≤ (bucket i).card := by
@@ -89,13 +89,28 @@ theorem rt_le_suffix_tiers (A : Automaton Q S) (sync : A.Synchronizing)
     intro T mem
     obtain ⟨i,_,in_i⟩ := Finset.mem_biUnion.mp mem
     exact (Finset.mem_filter.mp in_i).1
-  have extras : (∑ i ∈ Finset.range J, (c i-h)) ≤ 2^j-2 := by
-    calc
-      _ ≤ ∑ i ∈ Finset.range J, (bucket i).card :=
-        Finset.sum_le_sum (fun i hi => per i (Finset.mem_range.mp hi))
-      _ = ((Finset.range J).biUnion bucket).card := (Finset.card_biUnion disjoint).symm
-      _ ≤ pool.card := Finset.card_le_card inside
-      _ ≤ _ := pool_bound
+  calc
+    _ ≤ ∑ i ∈ Finset.range J, (bucket i).card :=
+      Finset.sum_le_sum (fun i hi => per i (Finset.mem_range.mp hi))
+    _ = ((Finset.range J).biUnion bucket).card := (Finset.card_biUnion disjoint).symm
+    _ ≤ pool.card := Finset.card_le_card inside
+    _ ≤ _ := pool_bound
+
+/-- Charge at most n-j for each visited mass and bound the remaining cost by
+the number of distinct high-cost suffix preimages. -/
+theorem rt_le_suffix_tiers (A : Automaton Q S) (sync : A.Synchronizing)
+    (p : S → ℝ) (hp : IsLetterWeights p) (α : Q → ℝ) (positive : ∀ q, 0 < α q)
+    (stationary : A.IsStationary p α) (q₀ : Q) (j : ℕ) (hj : 2 ≤ j) (hjn : j ≤ Fintype.card Q) :
+    A.rt ≤ (((massLevels α q₀).card * (Fintype.card Q-j) + (2^j-2) : ℕ) : ℕ∞) := by
+  classical
+  let h := Fintype.card Q - j
+  obtain ⟨K, w, J, start, process⟩ := sec54_process_exists_proved A sync p hp α stationary
+    positive {q₀} (Finset.singleton_nonempty _)
+  obtain ⟨rising, _, _, _, reset, _⟩ := sec54_process_props_proved A α positive K w J process
+    (by simp [start])
+  obtain ⟨_, stages⟩ := stage_levels α q₀ K J start process.2 rising
+  let c := fun i => (w i).length
+  have extras := process_suffix_excess A sync p hp α positive stationary q₀ j hj hjn K w J start process
   apply (reset ⟨q₀,start⟩).trans
   apply Nat.cast_le.mpr
   calc
