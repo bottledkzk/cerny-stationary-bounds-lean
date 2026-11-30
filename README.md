@@ -27,6 +27,10 @@ $$
 
 配置 II 的另一无限族精确说明了逐层求和的损失。$n=2h+1$ 时，逐权重最坏代价之和为 $5h^2-2$，实际最短复位词长为 $(n-2)^2+1$。[逐层精确值](paper/parity.md#orbit-obstruction)
 
+**让短步骤补回超支。** 新的像集定理考察 $n-1$ 点像集上的置换循环 $C$。若另一个返回作用的入度差支持在 $C$ 上，其循环平移张成整个零和空间，并满足定理的相交与可达条件，就能按实际路径的子集基数限制昂贵步骤的总数。$C$ 占像集至少一半时满足猜想上界。从 $C$ 每层向外至少增加两个状态（末层可只增一个）时也成立，循环占比可以趋于零。[定理 A.11 与假设](paper/parity.md#cycle-profile) · [推论 A.12](paper/parity.md#cycle-accounting)
+
+这给 I、II、III 各自提供了双非置换无限族。三个 62 状态成员的旧距离判据都失效，新定理给出 3281 的上界，原字母复位词长分别为 667、409、916。配置 II 的一个 81 状态成员中，在所选的两个返回作用下，扩大指定子集恰须 119 步，总预算仍为 6399。对其余成员，交叉计算原图覆盖半径和权重层，把充分覆盖比例从 $1/2$ 渐近提高到任意固定的 $\alpha<1-1/\sqrt6$。[无限族](paper/parity.md#three-core-families) · [119 步的下界与构造](paper/parity.md#long-core-block) · [实例](paper/parity.md#core-examples) · [覆盖比例](paper/parity.md#radius-envelope)
+
 **奇权状态对。** 若正整数平稳向量恰有两个奇数坐标，且某个长 $d$ 的词将这两个状态合并，则去掉一个状态后总权重至多为 $2(n-1)$、且 $2^{d+2}\le n+1$ 时，同样有 $\mathrm{rt}(A)\le(n-1)^2$。也可用短词作用于这两个状态所得的状态对组成非二分图来检验。充分条件和一个无法满足其总权重条件的 16 状态实例均有 Lean 证明。[奇权状态与二次界](paper/parity.md) · [Lean 证明](CernyBounds/Parity.lean)
 
 设 $L$ 为从单点权重起、低于全体状态总权重的不同子集权重数。逆像扩张时，每一步都达到一个更大的权重。对每个整数 $2\le j\le n$，最短复位长度满足
@@ -48,9 +52,11 @@ $$
 | [Parity.lean](CernyBounds/Parity.lean) | 奇偶代价估计、短词像图非二分判据以及三循环推论 |
 | [OrbitGrowth.lean](CernyBounds/OrbitGrowth.lean) | 像对上的二染色传播、由原图覆盖推出奇环、等概率平稳向量的一侧权重界 |
 | [JointPath.lean](CernyBounds/JointPath.lean) | 相容扩张链的复位词与长度预算、配置 III 的增权恒等式、八状态纤维首次增权 2 的精确代价 9 |
+| [CoreBudget.lean](CernyBounds/CoreBudget.lean) | 同一路径的基数计数、跨深度求和、循环恰占像集一半时的截断与每层增两点的预算 |
 | [RunLengths.lean](CernyBounds/RunLengths.lean) | 16 状态实例在所有正字母概率下的整数权重限制与精确复位阈值 2 |
 | [verify.py](verify.py) | 枚举三个固定配置在 4 至 6 状态的 15,696 种有标号转移补全，逐子集核验其中 12,754 个可同步实例。复算附录 A、B 的实例及三状态二字母枚举 |
 | [verify_joint.cpp](verify_joint.cpp) | 按普通状态的首次发现顺序生成双非置换配置，分别检查逐子集预算和至少有一条相容路径的条件 |
+| [verify_core.py](verify_core.py) | 检查循环多项式、原字母复位词、指定子集的精确代价，以及 1313 个小像集系统的 37,902 个非空真子集 |
 
 ## 本地复现
 
@@ -60,6 +66,7 @@ $$
 lake exe cache get
 lake build
 python verify.py
+python verify_core.py
 ```
 
 用 C++20 编译穷举器。参数为 4 至 9 的单个状态数。以下示例复算九状态，对其余状态数替换参数即可。

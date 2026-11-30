@@ -28,7 +28,8 @@ body {
 }
 .paper-page + .paper-page { break-before: page; }
 .paper-page[id^="chapter-"] { font-size: 12pt; line-height: 1.72; }
-#references { font-size: 11pt; line-height: 1.57; }
+#references { font-size: 11pt; line-height: 1.5; }
+#references th, #references td { padding-block: 2pt; }
 h1, h2, h3 {
   color: #182e30;
   font-family: "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
