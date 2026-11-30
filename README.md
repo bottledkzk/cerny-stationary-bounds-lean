@@ -19,9 +19,13 @@ $$
 | 配置 | 无距离条件的上界 | 满足 $(n-1)^2$ 的置换子族 |
 |:---|:---|:---|
 | I、II | $\lfloor5m^2/4\rfloor-m$ | $a$ 或 $b$ 是置换 |
-| III | $\lfloor5m^2/4\rfloor-\lfloor m/2\rfloor$ | $a$ 是置换 |
+| III | $\lfloor5m^2/4\rfloor-\lfloor m/2\rfloor$ | $a$ 或 $b$ 是置换 |
 
-三个配置也都在从异常状态 $x,y$ 出发、至多 $\lfloor m/2\rfloor$ 步覆盖全图时满足 $(n-1)^2$。对其余成员，猜想的系数 1 仍待证明。配置 II 中有一个无限族，其逐权重最坏代价之和为 $5h^2-2$（$n=2h+1$），而精确复位长度为 $(n-2)^2+1$。该族说明了将不同权重的最坏代价分别相加所造成的损失。[置换判据](paper/parity.md#permutation-bound) · [无限族与逐层精确值](paper/parity.md#orbit-obstruction)
+三个配置也都在从异常状态 $x,y$ 出发、至多 $\lfloor m/2\rfloor$ 步覆盖全图时满足 $(n-1)^2$。配置 III 中 $b$ 为置换时，给 $x$ 多计一份权重，使增权条件落在 $y$ 与 $yb$ 之间，补齐了最后一种置换情形。[基数扩张](paper/parity.md#permutation-bound) · [配置 III 的证明](paper/parity.md#last-permutation)
+
+**两个字母均非置换。** 配置 II 的一个无限族，其两个字母在原图上各有两个循环。在 $Qb$ 上用 $b,ab$ 扩张，得到上界 $3+(n-3)(n-1)+2$。例如 $n=15$ 时上界为 173，精确复位长度为 31。对更一般的成员，若能从合格的单字母纤维出发，每块至多 $n$ 步增权 2 或到达全集，便满足 $(n-1)^2$。一个八状态反例中，某个起点需要 9 步才能增权 2，换一个起点可在总长 22 内复位。4 至 9 状态的 5,272,287 个规范化双非置换实例全部存在符合预算的路径。一般状态数下，这条路径的存在性仍待证明。[较小像集定理](paper/parity.md#image-core) · [无限族](paper/parity.md#singular-family) · [相容路径与反例](paper/parity.md#compatible-path) · [逐配置计数](paper/parity.md#path-enumeration)
+
+配置 II 的另一无限族精确说明了逐层求和的损失。$n=2h+1$ 时，逐权重最坏代价之和为 $5h^2-2$，实际最短复位词长为 $(n-2)^2+1$。[逐层精确值](paper/parity.md#orbit-obstruction)
 
 **奇权状态对。** 若正整数平稳向量恰有两个奇数坐标，且某个长 $d$ 的词将这两个状态合并，则去掉一个状态后总权重至多为 $2(n-1)$、且 $2^{d+2}\le n+1$ 时，同样有 $\mathrm{rt}(A)\le(n-1)^2$。也可用短词作用于这两个状态所得的状态对组成非二分图来检验。充分条件和一个无法满足其总权重条件的 16 状态实例均有 Lean 证明。[奇权状态与二次界](paper/parity.md) · [Lean 证明](CernyBounds/Parity.lean)
 
@@ -43,8 +47,10 @@ $$
 | [Barrier.lean](CernyBounds/Barrier.lean) | 经典例子的全部正平稳向量、402 的限制与 256 步复位词 |
 | [Parity.lean](CernyBounds/Parity.lean) | 奇偶代价估计、短词像图非二分判据以及三循环推论 |
 | [OrbitGrowth.lean](CernyBounds/OrbitGrowth.lean) | 像对上的二染色传播、由原图覆盖推出奇环、等概率平稳向量的一侧权重界 |
+| [JointPath.lean](CernyBounds/JointPath.lean) | 相容扩张链的复位词与长度预算、配置 III 的增权恒等式、八状态纤维首次增权 2 的精确代价 9 |
 | [RunLengths.lean](CernyBounds/RunLengths.lean) | 16 状态实例在所有正字母概率下的整数权重限制与精确复位阈值 2 |
 | [verify.py](verify.py) | 枚举三个固定配置在 4 至 6 状态的 15,696 种有标号转移补全，逐子集核验其中 12,754 个可同步实例。复算附录 A、B 的实例及三状态二字母枚举 |
+| [verify_joint.cpp](verify_joint.cpp) | 按普通状态的首次发现顺序生成双非置换配置，分别检查逐子集预算和至少有一条相容路径的条件 |
 
 ## 本地复现
 
@@ -54,6 +60,13 @@ $$
 lake exe cache get
 lake build
 python verify.py
+```
+
+用 C++20 编译穷举器。参数为 4 至 9 的单个状态数。以下示例复算九状态，对其余状态数替换参数即可。
+
+```sh
+g++ -std=c++20 -O3 verify_joint.cpp -o verify_joint
+./verify_joint 9
 ```
 
 Lean 入口检查主要定理的公理依赖，仅允许 `propext`、`Classical.choice` 和 `Quot.sound`。文稿与形式化使用了 OpenAI Codex，尚未经同行评审，结果的学术优先权有待独立核对。[Lean 入口](CernyBounds.lean) · [持续集成](https://github.com/bottledkzk/cerny-stationary-bounds-lean/actions/workflows/verify.yml)

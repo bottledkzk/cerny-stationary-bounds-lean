@@ -14,7 +14,7 @@ PAPER = Path(__file__).resolve().parent
 REPO = PAPER.parent
 OUTPUT = REPO / "output" / "pdf"
 GITHUB = "https://github.com/bottledkzk/cerny-stationary-bounds-lean/blob/"
-PROOF_REVISION = "1335da41433a687ebe5e72c884c3f184a1e6c319"
+PROOF_REVISION = "ee37d403b03be77064aa1ed93187ecfbe81fcec5"
 PAGE_BREAK = "<!-- pagebreak -->"
 
 

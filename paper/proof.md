@@ -2,9 +2,9 @@
 
 *Stationary weights and reset lengths of synchronizing automata*
 
-初稿 2026 年 11 月 26 日　修订 2026 年 11 月 29 日
+初稿 2026 年 11 月 26 日　修订 2026 年 11 月 30 日
 
-**摘要。** Černý 猜想预言，任何有 $n$ 个状态的可同步完全确定自动机都有长度至多 $(n-1)^2$ 的复位词。本文用最短变权词的后缀证明剩余平稳权重与奇权状态对的两类充分条件，均有 Lean 核验。对 Goel 列出的三个二字母准欧拉例外配置，我们得到不设距离条件、主项为 $5(n-1)^2/4$ 的上界。对其中具有指定置换字母的子族，基数扩张直接给出 $(n-1)^2$。一个无限族说明，逐权重相加最坏代价会产生 $5/4$ 的系数。三个配置是否全部满足 $(n-1)^2$ 及一般猜想仍待解决。
+**摘要。** Černý 猜想预言，任何有 $n$ 个状态的可同步完全确定自动机都有长度至多 $(n-1)^2$ 的复位词。本文用最短变权词的后缀证明剩余平稳权重与奇权状态对的两类充分条件，均有 Lean 核验。对 Goel 的三个二字母准欧拉例外配置，本文给出主项为 $5(n-1)^2/4$ 的无距离上界，并证明其中有任一置换字母的成员均满足 $(n-1)^2$。两个字母均非置换时，在一个字母的像上扩张可再处理一个无限族。八状态反例和一条 22 步最短复位词说明，选择实际可相继到达的子集会改变扩张预算。双非置换情形的完整证明及一般猜想仍然开放。
 
 **关键词。** 同步自动机，复位阈值，平稳向量，奇环，Lean 形式化。
 
@@ -22,7 +22,7 @@ $$
 W-u(q)\le2(n-1),\qquad 2^{d+2}\le n+1,
 $$
 
-则同样有 $\operatorname{rt}(A)\le(n-1)^2$。两项结果均允许任意有限字母表。第 5 节和附录 A 进一步处理三个二字母配置，给出无距离上界并确定其中可达到二次目标的子族。[技术附录](parity.md)
+则同样有 $\operatorname{rt}(A)\le(n-1)^2$。两项结果均允许任意有限字母表。第 5、6 节专门处理三个二字母配置，并给出使用整条扩张路径的判据。[技术附录](parity.md)
 
 <!-- pagebreak -->
 
@@ -109,13 +109,31 @@ Goel 的定理 5.9 在二字母、强连通、可同步且准欧拉度为二的�
 |:--:|:--:|:--:|:--:|
 | I | $(s,x,x,s)$ | $\lfloor5m^2/4\rfloor-m$ | $a$ 或 $b$ |
 | II | $(s,s,x,x)$ | $\lfloor5m^2/4\rfloor-m$ | $a$ 或 $b$ |
-| III | $(s,x,x,s)$ | $\lfloor5m^2/4\rfloor-\lfloor m/2\rfloor$ | $a$ |
+| III | $(s,x,x,s)$ | $\lfloor5m^2/4\rfloor-\lfloor m/2\rfloor$ | $a$ 或 $b$ |
 
 **权重估计。** 设 $T$ 具有奇数权重，$\mu$ 是 $T$ 与其补集的权重较小者。在尚未变权的每一步，短词像对都跨越这个划分。像对图在已到达的顶点上连通，因此同一个字母在这些顶点上一致保色或换色。等概率平稳方程迫使两侧各容纳至少一半的已到达权重，由此得 $c(T)\le\mu+1$（I、II）与 $c(T)\le\mu$（III）。将它们与偶数层的估计分别求和即得表中上界。若从 $x,y$ 在原图上至多 $\lfloor m/2\rfloor$ 步可覆盖所有状态，则三个配置也都满足 $\operatorname{rt}(A)\le m^2$。[权重引理](parity.md#cut-mass) · [定理 A.3 和推论 A.4](parity.md#unconditional-bound)
 
-**基数扩张。** 表中指定字母是置换时，另一字母遗漏一个状态并重复命中一个状态。二者在同一置换循环上相隔一步或两步。沿该循环移动它们的坐标差，可控制扩大原像基数所需的词长。附录中的 15 状态实例有一个 14 循环和一个不动点，奇环深度为 13，原判据只允许 4。置换证明仍给出二次界 196，最短复位长度为 49。[置换判据的证明与实例](parity.md#permutation-bound)
+**置换字母。** 在 I、II 中若任一字母为置换，或在 III 中若 $a$ 为置换，另一字母遗漏和重复命中的两点在同一置换循环上相隔一步或两步，可沿循环扩大原像基数。III 的 $b$ 为置换时，这两点分居不同循环。改用 $\eta(T)=|T|+[x\in T]$ 后，$b$ 保持 $\eta$，$a$ 的权重变化恰为 $[s\in T]-[y\in T]$。由于 $yb=s$，这两个坐标又落在同一循环上，定理 A.8 补齐最后一种置换情形。[基数扩张](parity.md#permutation-bound) · [配置 III 的证明](parity.md#last-permutation)
 
-**尚存的缺口。** 在配置 II 的一个无限族中，$n=2h+1$ 时最早的奇环恰在深度 $n-1$ 出现。从最大权重单点逐层取精确的最坏代价，和为 $5h^2-2$，超过二次目标 $4h^2$。该族本身满足猜想。对三个配置中仍未受到上述判据覆盖的成员，尚缺一条控制整条扩张路径的证明。[附录 A.6](parity.md#orbit-obstruction)
+**逐层求和的损失。** 在配置 II 的一个无限族中，$n=2h+1$ 时最早的奇环恰在深度 $n-1$ 出现。从最大权重单点逐层取精确的最坏代价，和为 $5h^2-2$，超过二次目标 $4h^2$。该族本身满足猜想。下一节保留同一条路径上相邻子集之间的关系。[逐层精确值](parity.md#orbit-obstruction)
+
+<!-- pagebreak -->
+
+## 6　两个非置换字母与实际扩张路径
+
+**先进入较小的像集。** 设 $R=Qb$ 有 $n-1$ 个状态，$b$ 在 $R$ 上诱导置换。可在 $R$ 上使用 $b$ 与 $ab$，分别按一个和两个原字母计费。假设这两个作用可同步，且 $ab$ 在 $R$ 上唯一的遗漏点与重复点位于同一置换循环，间隔步长与循环长度互素。定理 A.9 给出按循环外状态数计算的上界。在配置 II 的一个无限族中，$R$ 上有一个长 $n-2$ 的循环与一个不动点，由此得到
+
+$$
+\operatorname{rt}(A)\le 3+(n-3)(n-1)+2 < (n-1)^2 .
+$$
+
+该族的两个原字母均非置换，原图覆盖半径为 $n-2$，首次奇环深度为 $n-3$。例如 $n=15$ 时这两个数为 13 和 12，新上界为 173，最短复位长度为 31。[定理 A.9](parity.md#image-core) · [无限族的完整转移](parity.md#singular-family)
+
+**每两个权重单位合并计费。** 从一个单字母纤维开始，选取长至多 $n$ 的词块，每块令实际逆像至少增权 2，最后一步可直接到达全集。若起始剩余权重至多 $2(n-2)$，一条这样的路径便给出长度至多 $1+n(n-2)=(n-1)^2$ 的复位词。在三个双非置换配置中总有满足起始预算的纤维。[命题 A.10](parity.md#compatible-path)
+
+取附录中的 8 状态配置 I。一个合法纤维 $\{6,7\}$ 增权 2 需要 9 步。换一个终点，从 $\{4\}$ 依次取长 $1,7,6,8$ 的词块逆像，实际权重为 $2,4,6,10,14$，总长 22 即复位。整个枚举范围 $4\le n\le9$ 有 5,272,287 个规范化双非置换可同步实例，均存在一条符合预算的路径，其中 10 个实例含有超出局部预算的子集。[八状态路径](parity.md#compatible-path) · [穷举方法与计数](parity.md#path-enumeration)
+
+**剩余问题。** 已发表的枚举覆盖二字母 $n\le12$ 的复位长度。对 $n\ge13$ 且两个字母均非置换、又不满足已知结构判据的成员，尚须证明可以选出一条总长不超过 $(n-1)^2$ 的路径。任意状态数下命题 A.10 所需路径的存在性也仍待证明。[小状态数原始论文](https://arxiv.org/abs/1607.04025)
 
 <!-- appendices -->
 
@@ -128,12 +146,13 @@ Goel 的定理 5.9 在二字母、强连通、可同步且准欧拉度为二的�
 | 后缀计数与整数超额 | `rt_le_suffix_tiers`、`reset_of_suffix_excess` |
 | 奇权像图与三循环 | `reset_of_short_odd_orbit`、`reset_of_odd_three_cycle` |
 | 原图覆盖与一侧的平稳权重 | `odd_orbit_of_cover`、`half_mass_on_side` |
+| 相容路径预算与八状态局部代价 | `reset_of_joint_path`、`PathObstruction.two_gain_nine` |
 | 经典例子的 402 下界 | `Benchmark.suffix_barrier` |
 | 16 状态实例的精确阈值 | `RunLengths.threshold_two` |
 
-**书面证明与有限计算。** 第 3 节的二染色逆向论证、第 5 节的闭式上界与置换判据、附录 A.6 和命题 C.1 均给出书面证明。程序逐一检查了三个固定配置在 4 至 6 状态的 15,696 种有标号转移补全，对其中 12,754 个可同步实例验证了每个非空真子集的代价界。程序也复算了原有三状态枚举、附录 B 的最短长度与奇数 $5\le n\le17$ 的附录 A.6 实例。[技术附录](parity.md) · [独立复算程序](../verify.py)
+**书面证明与有限计算。** 第 5、6 节的闭式上界、置换分类和较小像集定理有书面证明。Python 逐子集核验了 4 至 6 状态的 12,754 个可同步有标号实例，并复算了文中实例。C++20 独立枚举 4 至 9 状态的 5,272,287 个规范化双非置换实例，检查实际路径。[实例复算](../verify.py) · [路径枚举](../verify_joint.cpp)
 
-**复现。** 在仓库根目录依次运行 `lake exe cache get`、`lake build` 和 `python verify.py`。上游引理和本文核验程序均已固定版本。[Goel 的形式化源码](https://github.com/david44hello/paper_cerny-1969-conjecture-quasi-eulerian/tree/43f4cba51949747059edc0943c50c545bc9cf387/lean) · [本文定理与复算程序](https://github.com/bottledkzk/cerny-stationary-bounds-lean/tree/1335da41433a687ebe5e72c884c3f184a1e6c319)
+**复现。** 运行 `lake exe cache get`、`lake build` 和 `python verify.py`。用 C++20 编译枚举器，依次传入 4 至 9。[上游 Lean 源码](https://github.com/david44hello/paper_cerny-1969-conjecture-quasi-eulerian/tree/43f4cba51949747059edc0943c50c545bc9cf387/lean) · [本文定理与复算程序](https://github.com/bottledkzk/cerny-stationary-bounds-lean/tree/ee37d403b03be77064aa1ed93187ecfbe81fcec5)
 
 ### 参考文献
 
@@ -143,5 +162,6 @@ Goel 的定理 5.9 在二字母、强连通、可同步且准欧拉度为二的�
 4. Mikhail V. Volkov. *List of Results on the Černý Conjecture and Reset Thresholds for Synchronizing Automata*. arXiv:2508.15655。已知子族及复位阈值的分类目录。[论文](https://arxiv.org/abs/2508.15655)
 5. L. Dubuc. *Sur les automates circulaires et la conjecture de Černý*. RAIRO 32 (1998), 21–34。含全长循环字母的情形。[论文](https://doi.org/10.1051/ita/1998321-300211)
 6. D. Ananichev, V. Gusev, M. Volkov. *Primitive Digraphs with Large Exponents and Slowly Synchronizing Automata*. 第 4.4 节，图 9 的着色及其复位长度下界。[论文](https://arxiv.org/abs/1302.5793)
+7. Benjamin Steinberg. *The Averaging Trick and the Černý Conjecture*. arXiv:0910.0410v3。循环求和的背景。[论文](https://arxiv.org/abs/0910.0410)
 
 文稿与形式化使用了 OpenAI Codex。本稿为研究札记，尚未经同行评审。
