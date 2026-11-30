@@ -81,6 +81,17 @@ def pair_distance(letters, x, y):
     return None
 
 
+def inverse_images(letter):
+    fibres = [0] * len(letter)
+    for state, target in enumerate(letter):
+        fibres[target] |= 1 << state
+    pre = [0] * (1 << len(letter))
+    for mask in range(1, len(pre)):
+        bit = mask & -mask
+        pre[mask] = pre[mask ^ bit] | fibres[bit.bit_length() - 1]
+    return pre
+
+
 def inverse_change_costs(letters, weights):
     """Shortest length that changes each subset's mass, using exact integers."""
     count = 1 << len(weights)
@@ -91,14 +102,9 @@ def inverse_change_costs(letters, weights):
         bit = mask & -mask
         masses[mask] = masses[mask ^ bit] + weights[bit.bit_length() - 1]
     for letter in letters:
-        fibres = [0] * len(weights)
-        for state, target in enumerate(letter):
-            fibres[target] |= 1 << state
-        preimages = [0] * count
+        preimages = inverse_images(letter)
         for mask in range(1, count):
-            bit = mask & -mask
-            pre = preimages[mask ^ bit] | fibres[bit.bit_length() - 1]
-            preimages[mask] = pre
+            pre = preimages[mask]
             if masses[mask] == masses[pre]:
                 neutral_parents[pre].append(mask)
             else:
@@ -165,6 +171,53 @@ def configuration_cost_bound(n, light, mass):
     return max(level, m-level) if light else max(1, level-1, m-level)
 
 
+def check_bonus_cycle(letters):
+    n = len(letters[0])
+    pre_a, pre_b = map(inverse_images, letters)
+    mass = [mask.bit_count() + (mask & 1) for mask in range(1 << n)]
+    cycle = [1]
+    while letters[1][cycle[-1]] != 1:
+        cycle.append(letters[1][cycle[-1]])
+    length = len(cycle)
+    costs = []
+    for target in range(1, (1 << n)-1):
+        assert mass[pre_b[target]] == mass[target]
+        assert mass[pre_a[target]] - mass[target] == ((target >> 2) & 1) - ((target >> 1) & 1)
+        seen = {target}
+        front = {target}
+        cost = 0
+        while all(mass[s] <= mass[target] for s in front):
+            front = {pre[s] for pre in (pre_a, pre_b) for s in front} - seen
+            assert front
+            seen.update(front)
+            cost += 1
+        costs.append(cost)
+    assert max(costs) <= n
+    if length <= n-2:
+        assert sum(c >= n for c in costs) <= 2
+        assert sum(c >= n-1 for c in costs) <= 6
+    else:
+        # Reproduce the constructive long-cycle proof, counting actual letters.
+        target = pre_a[1]
+        used = 1
+        assert mass[target] == 2 and target & 1 == 0
+        while target != (1 << n)-1:
+            rotated = target
+            for i in range(length):
+                larger = pre_a[rotated]
+                if mass[larger] > mass[target]:
+                    break
+                rotated = pre_b[rotated]
+            else:
+                raise AssertionError("No cyclic rise from a proper checkpoint")
+            assert mass[larger] == mass[target] + 1 and larger & 1
+            if mass[target] == 3:
+                assert i + 1 <= length - 1
+            target = larger
+            used += i + 1
+        assert used <= (n-1)**2
+
+
 def check_configurations():
     """All labelled ordinary-edge completions with x=0, y=1, s=2 fixed."""
     expected = {4: (12, [8, 8, 10]), 5: (180, [148, 148, 132]),
@@ -198,6 +251,8 @@ def check_configurations():
                 assert len(word) <= 5*m*m//4 - overhead
                 if 2*rho <= m:
                     assert len(word) <= m*m
+                if case == 2 and len(set(letters[1])) == n:
+                    check_bonus_cycle(letters)
         assert generated == [per_case]*3 and checked == synchronizing
         print(f"{n} states, fixed configurations: {generated} completions, {checked} synchronizing")
 
@@ -235,6 +290,52 @@ def check_long_orbits():
     assert pair_graph_depth(letters, 0, 1) == 13
     assert len(shortest_reset(letters)) == 49
     print("15 states, two permutation cycles: coverage 12, odd depth 13, shortest reset 49")
+
+
+def check_compatible_paths():
+    letters = ((2,0,3,4,5,4,7,7), (0,2,1,3,6,5,6,2))
+    weights = (1,1,2,2,2,2,2,2)
+    check_stationarity(letters, weights)
+    assert [len(set(t)) for t in letters] == [6,6]
+    pre = [inverse_images(t) for t in letters]
+    masses = [sum(u for i, u in enumerate(weights) if mask & (1 << i)) for mask in range(256)]
+    difficult = (1 << 6) | (1 << 7)
+    assert pre[0][1 << 7] == difficult
+    layer = {difficult}
+    maxima = []
+    for _ in range(10):
+        maxima.append(max(masses[mask] for mask in layer))
+        layer = {table[mask] for table in pre for mask in layer}
+    assert maxima == [4,4,4,4,5,5,5,5,5,6]
+    target = 1 << 4
+    blocks = ("a","baabaaa","aaabab","aaabbaab")
+    reached = [masses[target]]
+    for block in blocks:
+        for c in reversed(block):
+            target = pre["ab".index(c)][target]
+        reached.append(masses[target])
+    word = ["ab".index(c) for c in "".join(reversed(blocks))]
+    assert reached == [2,4,6,10,14] and target == 255
+    assert is_reset(letters, word) and len(word) == len(shortest_reset(letters)) == 22
+    print("8 states: a seed needs 9 steps for two units; compatible blocks 1,7,6,8 reset in 22")
+
+    for length in range(5, 18, 2):
+        n = length + 2
+        f, e = length, length + 1
+        # Ring order starts at y=0, x=1, s=2.
+        a = tuple(range(1, length-1)) + (2, e, length-1, e)
+        b = tuple((q+1) % length for q in range(length)) + (f, f)
+        check_stationarity((a,b), (1,1,*([2]*length)))
+        assert sorted(set(b)) == list(range(n-1)) and len(set(a)) == n-2
+        h = [b[a[q]] for q in range(n-1)]
+        assert h.count(1) == 0 and h.count(3) == 2 and len(set(h)) == n-2 and h[f] != f
+        assert pair_graph_depth((a,b), 0, 1) == length-1
+        assert coverage_radius((a,b), 0, 1) == length
+        reset = shortest_reset((a,b))
+        assert len(reset) <= 3 + (n-3)*(n-1) + 2 < (n-1)**2
+        if n == 15:
+            assert len(reset) == 31
+    print("Two singular letters on odd rings 5..17: induced core, depths and reset bounds verified")
 
 
 def parity_checks():
@@ -382,6 +483,7 @@ def main():
     parity_checks()
     check_configurations()
     check_long_orbits()
+    check_compatible_paths()
 
 
 if __name__ == "__main__":
