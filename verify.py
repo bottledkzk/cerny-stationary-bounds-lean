@@ -1,7 +1,7 @@
 """Independent finite checks for the stationary-weight bound. Python standard library."""
 
 from collections import deque
-from itertools import product
+from itertools import permutations, product
 from math import gcd
 
 
@@ -111,6 +111,130 @@ def inverse_change_costs(letters, weights):
                 costs[pred] = costs[mask] + 1
                 queue.append(pred)
     return masses, costs
+
+
+def pair_graph_depth(letters, x, y):
+    """First depth at which the graph of images of a pair is non-bipartite."""
+    edges = {(min(x, y), max(x, y))}
+    frontier = edges.copy()
+    depth = 0
+    while frontier:
+        adjacent = [set() for _ in letters[0]]
+        for left, right in edges:
+            adjacent[left].add(right)
+            adjacent[right].add(left)
+        colour = {}
+        for root, neighbours in enumerate(adjacent):
+            if not neighbours or root in colour:
+                continue
+            colour[root] = 0
+            queue = deque([root])
+            while queue:
+                left = queue.popleft()
+                for right in adjacent[left]:
+                    if right not in colour:
+                        colour[right] = 1 - colour[left]
+                        queue.append(right)
+                    elif colour[right] == colour[left]:
+                        return depth
+        frontier = {tuple(sorted((t[left], t[right])))
+                    for left, right in frontier for t in letters} - edges
+        edges.update(frontier)
+        depth += 1
+    return None
+
+
+def coverage_radius(letters, x, y):
+    reached = {x, y}
+    radius = 0
+    while len(reached) < len(letters[0]):
+        larger = reached | {t[q] for t in letters for q in reached}
+        if reached == larger:
+            return None
+        reached = larger
+        radius += 1
+    return radius
+
+
+def configuration_cost_bound(n, light, mass):
+    m = n - 1
+    if mass % 2:
+        total = 2*m if light else 2*n
+        return min(m, min(mass, total-mass) + int(light))
+    level = mass // 2
+    return max(level, m-level) if light else max(1, level-1, m-level)
+
+
+def check_configurations():
+    """All labelled ordinary-edge completions with x=0, y=1, s=2 fixed."""
+    expected = {4: (12, [8, 8, 10]), 5: (180, [148, 148, 132]),
+                6: (5040, [4032, 4032, 4236])}
+    for n, (per_case, synchronizing) in expected.items():
+        generated = [0, 0, 0]
+        checked = [0, 0, 0]
+        m = n-1
+        for case in range(3):
+            light = case != 2
+            weights = (1 if light else 3, 1, *([2] * (n-2)))
+            boundary = (1, 2 if light else 0)
+            targets = boundary + tuple(range(3, n))*2
+            for ordinary in set(permutations(targets)):
+                exceptional_b = (2, 0) if case == 1 else (0, 2)
+                letters = ((2, 0) + ordinary[:n-2], exceptional_b + ordinary[n-2:])
+                generated[case] += 1
+                check_stationarity(letters, weights)
+                word = shortest_reset(letters)
+                if word is None:
+                    continue
+                checked[case] += 1
+                rho = coverage_radius(letters, 0, 1)
+                depth = pair_graph_depth(letters, 0, 1)
+                assert rho is not None and depth is not None and depth <= rho+1
+                masses, costs = inverse_change_costs(letters, weights)
+                for mass, cost in zip(masses[1:-1], costs[1:-1]):
+                    assert cost <= configuration_cost_bound(n, light, mass)
+                    assert cost <= rho + mass % 2
+                overhead = m if light else m//2
+                assert len(word) <= 5*m*m//4 - overhead
+                if 2*rho <= m:
+                    assert len(word) <= m*m
+        assert generated == [per_case]*3 and checked == synchronizing
+        print(f"{n} states, fixed configurations: {generated} completions, {checked} synchronizing")
+
+    for n in range(4, 151):
+        m = n-1
+        light_sum = 1 + sum(configuration_cost_bound(n, True, k) for k in range(3, 2*m))
+        mixed_sum = sum(configuration_cost_bound(n, False, k) for k in range(3, 2*n))
+        assert light_sum == 5*m*m//4-m and mixed_sum == 5*m*m//4-m//2
+
+
+def check_long_orbits():
+    """Check the sharp layer costs and the word on the V_n colouring."""
+    for n in range(5, 18, 2):
+        h = (n-1)//2
+        weights = (1, 1, *([2]*(n-2)))
+        letters = ((2, 0, *range(3, n), 2), (2, 0, *range(3, n), 1))
+        check_stationarity(letters, weights)
+        assert pair_graph_depth(letters, 0, 1) == n-1
+        masses, costs = inverse_change_costs(letters, weights)
+        maxima = {}
+        for mass, cost in zip(masses[1:-1], costs[1:-1]):
+            maxima[mass] = max(maxima.get(mass, 0), cost)
+        assert all(maxima[k] == configuration_cost_bound(n, True, k) for k in maxima)
+        assert sum(cost for k, cost in maxima.items() if k >= 2) == 5*h*h-2
+        certificate = [0] + ([1]*(n-3) + [0])*(n-2)
+        assert is_reset(letters, certificate) and len(shortest_reset(letters)) == len(certificate)
+    print("V_n colouring, odd n=5..17: depth n-1, all layer maxima and exact reset lengths verified")
+
+    # The permutation here has a 14-cycle and a separate fixed point.
+    p = (2, 0, *range(3, 14), 1, 14)
+    t = (2, 0, *range(3, 13), 14, 2, 13)
+    letters = (p, t)
+    check_stationarity(letters, (1, 1, *([2]*13)))
+    assert coverage_radius(letters, 0, 1) == 12
+    assert pair_graph_depth(letters, 0, 1) == 13
+    assert len(shortest_reset(letters)) == 49
+    print("15 states, two permutation cycles: coverage 12, odd depth 13, shortest reset 49")
 
 
 def parity_checks():
@@ -256,6 +380,8 @@ def main():
     assert suffix_bound(n, count) == 402
     print(f"C_17: {count} levels, suffix bound 402, separate tier bound 424, shortest {len(word)}")
     parity_checks()
+    check_configurations()
+    check_long_orbits()
 
 
 if __name__ == "__main__":

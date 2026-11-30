@@ -2,6 +2,7 @@ import CernyBounds.TwoWeights
 import CernyBounds.Barrier
 import CernyBounds.Example
 import CernyBounds.Parity
+import CernyBounds.OrbitGrowth
 import CernyBounds.RunLengths
 
 open Lean in
@@ -17,7 +18,8 @@ run_cmd do
     ``CernyBounds.Benchmark.suffix_barrier, ``CernyBounds.rt_le_mass_budgets,
     ``CernyBounds.rt_le_parity, ``CernyBounds.even_pre_of_merge, ``CernyBounds.reset_of_short_odd_pair,
     ``CernyBounds.reset_of_short_odd_orbit, ``CernyBounds.reset_of_odd_three_cycle,
-    ``CernyBounds.RunLengths.remaining_mass, ``CernyBounds.RunLengths.threshold_two]
+    ``CernyBounds.RunLengths.remaining_mass, ``CernyBounds.RunLengths.threshold_two,
+    ``CernyBounds.constant_on_pair_orbit, ``CernyBounds.odd_orbit_of_cover, ``CernyBounds.half_mass_on_side]
   for result in results do
     for axiomName in ← collectAxioms result do
       unless allowed.contains axiomName do
@@ -39,3 +41,5 @@ run_cmd do
 #print axioms CernyBounds.reset_of_odd_three_cycle
 #print axioms CernyBounds.RunLengths.remaining_mass
 #print axioms CernyBounds.RunLengths.threshold_two
+#print axioms CernyBounds.odd_orbit_of_cover
+#print axioms CernyBounds.half_mass_on_side
