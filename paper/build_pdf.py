@@ -14,7 +14,7 @@ PAPER = Path(__file__).resolve().parent
 REPO = PAPER.parent
 OUTPUT = REPO / "output" / "pdf"
 GITHUB = "https://github.com/bottledkzk/cerny-stationary-bounds-lean/blob/"
-PROOF_REVISION = "40416e9a1a6de4bc2fd7a36fa66d0ff4688a5d4f"
+PROOF_REVISION = "1335da41433a687ebe5e72c884c3f184a1e6c319"
 PAGE_BREAK = "<!-- pagebreak -->"
 
 
@@ -66,6 +66,7 @@ def publication_links(html, full_paper):
 
     html = re.sub(r'href="(\.\./[^"]+)"', source_link, html)
     html = re.sub(r'src="(figures/[^"]+\.svg)"', embedded_figure, html)
+    html = html.replace('href="parity.md#', 'href="#')
     main_link = "#chapter-1" if full_paper else f"{GITHUB}main/paper/proof.md"
     return html.replace('href="parity.md"', 'href="#appendix-a"').replace(
         'href="proof.md"', f'href="{main_link}"')

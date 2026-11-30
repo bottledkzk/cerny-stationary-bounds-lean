@@ -4,7 +4,7 @@
 
 初稿 2026 年 11 月 26 日　修订 2026 年 11 月 29 日
 
-**摘要。** Černý 猜想预言，任何有 $n$ 个状态的可同步完全确定自动机都有长度至多 $(n-1)^2$ 的复位词。本文用最短变权词的后缀估计沿一条逆像扩张路径的总代价，给出两类充分条件。第一类要求正整数平稳权重在去掉一个状态后总和至多为 $n+1$，适用于 $n\ge9$。第二类允许该总和达到 $2(n-1)$，要求恰有两个奇权状态，且短词作用于它们所得的无向图含有奇环。两类判据均有 Lean 证明。经典自动机和截断游程自动机分别给出这些估计的局限。一般猜想仍然开放。
+**摘要。** Černý 猜想预言，任何有 $n$ 个状态的可同步完全确定自动机都有长度至多 $(n-1)^2$ 的复位词。本文用最短变权词的后缀证明剩余平稳权重与奇权状态对的两类充分条件，均有 Lean 核验。对 Goel 列出的三个二字母准欧拉例外配置，我们得到不设距离条件、主项为 $5(n-1)^2/4$ 的上界。对其中具有指定置换字母的子族，基数扩张直接给出 $(n-1)^2$。一个无限族说明，逐权重相加最坏代价会产生 $5/4$ 的系数。三个配置是否全部满足 $(n-1)^2$ 及一般猜想仍待解决。
 
 **关键词。** 同步自动机，复位阈值，平稳向量，奇环，Lean 形式化。
 
@@ -22,7 +22,7 @@ $$
 W-u(q)\le2(n-1),\qquad 2^{d+2}\le n+1,
 $$
 
-则同样有 $\operatorname{rt}(A)\le(n-1)^2$。两项结果均允许任意有限字母表。附录 A 另给出两个异常状态具有指定转移结构时的书面证明。[技术附录](parity.md)
+则同样有 $\operatorname{rt}(A)\le(n-1)^2$。两项结果均允许任意有限字母表。第 5 节和附录 A 进一步处理三个二字母配置，给出无距离上界并确定其中可达到二次目标的子族。[技术附录](parity.md)
 
 <!-- pagebreak -->
 
@@ -97,6 +97,26 @@ $$
 
 **结果的适用范围。** 对三个权重为 2 的子族，推论 1 处理 $n\ge9$。Kisielewicz、Kowalski 和 Szykuła 的独立枚举覆盖二字母 $n\le12$ 和三字母 $n\le8$，两者合用可覆盖这两种字母表的所有状态数。附录 C 还构造了阈值仅为 2、候选权重数却随状态数指数增长的族，说明控制一条路径实际访问哪些权重仍是推广本方法的关键。[原始枚举论文](https://arxiv.org/abs/1607.04025)
 
+<!-- pagebreak -->
+
+## 5　三个准欧拉配置的无距离上界
+
+Goel 的定理 5.9 在二字母、强连通、可同步且准欧拉度为二的自动机中处理了 49 个异常边配置中的 46 个。其余三个配置都有两个异常状态 $x,y$ 和普通状态 $s$，每个字母均将 $\{x,y\}$ 映到 $\{x,s\}$。在等概率下，将普通状态权重统一取为 2，配置 I、II 的异常权重为 $(1,1)$，配置 III 为 $(3,1)$。以下结论适用于承认对应配置见证的自动机。[Goel，定理 5.9](https://hexagonmath.org/pdf/2611.00635v1)
+
+**定理 3。** 写 $m=n-1$，设 $n\ge4$。三个配置分别满足
+
+| 配置 | $(xa,xb,ya,yb)$ | 不设距离条件的复位长度上界 | 可直接推出 $m^2$ 的置换字母 |
+|:--:|:--:|:--:|:--:|
+| I | $(s,x,x,s)$ | $\lfloor5m^2/4\rfloor-m$ | $a$ 或 $b$ |
+| II | $(s,s,x,x)$ | $\lfloor5m^2/4\rfloor-m$ | $a$ 或 $b$ |
+| III | $(s,x,x,s)$ | $\lfloor5m^2/4\rfloor-\lfloor m/2\rfloor$ | $a$ |
+
+**权重估计。** 设 $T$ 具有奇数权重，$\mu$ 是 $T$ 与其补集的权重较小者。在尚未变权的每一步，短词像对都跨越这个划分。像对图在已到达的顶点上连通，因此同一个字母在这些顶点上一致保色或换色。等概率平稳方程迫使两侧各容纳至少一半的已到达权重，由此得 $c(T)\le\mu+1$（I、II）与 $c(T)\le\mu$（III）。将它们与偶数层的估计分别求和即得表中上界。若从 $x,y$ 在原图上至多 $\lfloor m/2\rfloor$ 步可覆盖所有状态，则三个配置也都满足 $\operatorname{rt}(A)\le m^2$。[权重引理](parity.md#cut-mass) · [定理 A.3 和推论 A.4](parity.md#unconditional-bound)
+
+**基数扩张。** 表中指定字母是置换时，另一字母遗漏一个状态并重复命中一个状态。二者在同一置换循环上相隔一步或两步。沿该循环移动它们的坐标差，可控制扩大原像基数所需的词长。附录中的 15 状态实例有一个 14 循环和一个不动点，奇环深度为 13，原判据只允许 4。置换证明仍给出二次界 196，最短复位长度为 49。[置换判据的证明与实例](parity.md#permutation-bound)
+
+**尚存的缺口。** 在配置 II 的一个无限族中，$n=2h+1$ 时最早的奇环恰在深度 $n-1$ 出现。从最大权重单点逐层取精确的最坏代价，和为 $5h^2-2$，超过二次目标 $4h^2$。该族本身满足猜想。对三个配置中仍未受到上述判据覆盖的成员，尚缺一条控制整条扩张路径的证明。[附录 A.6](parity.md#orbit-obstruction)
+
 <!-- appendices -->
 
 ## 核验范围与参考文献
@@ -107,12 +127,13 @@ $$
 |:---|:---|
 | 后缀计数与整数超额 | `rt_le_suffix_tiers`、`reset_of_suffix_excess` |
 | 奇权像图与三循环 | `reset_of_short_odd_orbit`、`reset_of_odd_three_cycle` |
+| 原图覆盖与一侧的平稳权重 | `odd_orbit_of_cover`、`half_mass_on_side` |
 | 经典例子的 402 下界 | `Benchmark.suffix_barrier` |
 | 16 状态实例的精确阈值 | `RunLengths.threshold_two` |
 
-**书面证明与有限计算。** 第 3 节关于二染色的逆向论证、附录 A 的线性深度判据、附录 C 对任意游程上限 $k$ 的指数下界均有书面证明。附录 B 的最短长度来自有限图上的广度优先搜索。程序还枚举了全部 729 个有标号三状态双字母自动机，在其中 240 个强连通且可同步的例子上检查后缀上界。[技术附录](parity.md) · [独立复算程序](../verify.py)
+**书面证明与有限计算。** 第 3 节的二染色逆向论证、第 5 节的闭式上界与置换判据、附录 A.6 和命题 C.1 均给出书面证明。程序逐一检查了三个固定配置在 4 至 6 状态的 15,696 种有标号转移补全，对其中 12,754 个可同步实例验证了每个非空真子集的代价界。程序也复算了原有三状态枚举、附录 B 的最短长度与奇数 $5\le n\le17$ 的附录 A.6 实例。[技术附录](parity.md) · [独立复算程序](../verify.py)
 
-**复现。** 在仓库根目录依次运行 `lake exe cache get`、`lake build` 和 `python verify.py`。本文使用的上游 Lean 引理固定到下列提交，论文对应的本地定理版本也给出永久链接。[Goel 的形式化源码](https://github.com/david44hello/paper_cerny-1969-conjecture-quasi-eulerian/tree/43f4cba51949747059edc0943c50c545bc9cf387/lean) · [本文定理与程序的版本](https://github.com/bottledkzk/cerny-stationary-bounds-lean/tree/40416e9a1a6de4bc2fd7a36fa66d0ff4688a5d4f)
+**复现。** 在仓库根目录依次运行 `lake exe cache get`、`lake build` 和 `python verify.py`。上游引理和本文核验程序均已固定版本。[Goel 的形式化源码](https://github.com/david44hello/paper_cerny-1969-conjecture-quasi-eulerian/tree/43f4cba51949747059edc0943c50c545bc9cf387/lean) · [本文定理与复算程序](https://github.com/bottledkzk/cerny-stationary-bounds-lean/tree/1335da41433a687ebe5e72c884c3f184a1e6c319)
 
 ### 参考文献
 
@@ -120,5 +141,7 @@ $$
 2. Marek Szykuła. *Synchronizing Automata: Open Problems*. arXiv:2608.24245v2，2026。一般猜想及相关开放问题。[论文](https://arxiv.org/abs/2608.24245v2)
 3. Andrzej Kisielewicz, Jakub Kowalski, Marek Szykuła. *Experiments with Synchronizing Automata*. CIAA 2016。二字母与三字母自动机的枚举范围。[论文](https://arxiv.org/abs/1607.04025)
 4. Mikhail V. Volkov. *List of Results on the Černý Conjecture and Reset Thresholds for Synchronizing Automata*. arXiv:2508.15655。已知子族及复位阈值的分类目录。[论文](https://arxiv.org/abs/2508.15655)
+5. L. Dubuc. *Sur les automates circulaires et la conjecture de Černý*. RAIRO 32 (1998), 21–34。含全长循环字母的情形。[论文](https://doi.org/10.1051/ita/1998321-300211)
+6. D. Ananichev, V. Gusev, M. Volkov. *Primitive Digraphs with Large Exponents and Slowly Synchronizing Automata*. 第 4.4 节，图 9 的着色及其复位长度下界。[论文](https://arxiv.org/abs/1302.5793)
 
 文稿与形式化使用了 OpenAI Codex。本稿为研究札记，尚未经同行评审。

@@ -2,7 +2,7 @@
 
 一个有 $n$ 个状态的完全确定自动机若能被同一个词从所有初始状态送到同一状态，就称为可同步。Černý 猜想断言每个这样的自动机都有长度至多 $(n-1)^2$ 的复位词。**一般猜想仍然开放。** 本仓库用 Lean 4 证明了剩余平稳权重与奇权状态对的两个充分条件，并给出这些估计的适用局限。[近期综述](https://arxiv.org/abs/2608.24245v2)
 
-论文合订本包含主要定理、证明、全部三个技术附录和参考文献。技术附录也可单独下载，内含五个十五状态实例的完整转移与精确距离。[论文 PDF](output/pdf/cerny-stationary-bounds.pdf) · [正文源稿](paper/proof.md) · [技术附录 PDF](output/pdf/cerny-parity-appendix.pdf) · [附录源稿](paper/parity.md)
+论文合订本包含主要定理、证明、三个技术附录和参考文献。技术附录也可单独下载，内含三个准欧拉配置的证明、精确复位长度的实例及完整转移表。[论文 PDF](output/pdf/cerny-stationary-bounds.pdf) · [正文源稿](paper/proof.md) · [技术附录 PDF](output/pdf/cerny-parity-appendix.pdf) · [附录源稿](paper/parity.md)
 
 **定理。** 设每个字母的概率都为正，概率之和为 1。若相应的状态转移矩阵有一个正整数左平稳向量 $u$，某个状态 $q$ 满足
 
@@ -14,7 +14,16 @@ $$
 
 ## 证明与可复算结果
 
-若正整数平稳向量恰有两个奇数坐标，且某个长 $d$ 的词将这两个状态合并，则去掉一个状态后总权重至多为 $2(n-1)$、且 $2^{d+2}\le n+1$ 时，同样有 $\mathrm{rt}(A)\le(n-1)^2$。也可用短词作用于这两个状态所得的状态对组成非二分图来检验。充分条件和一个无法满足其总权重条件的 16 状态实例均有 Lean 证明。补记另给出三个准欧拉配置在更宽距离条件下的书面证明。[奇权状态与二次界](paper/parity.md) · [Lean 证明](CernyBounds/Parity.lean)
+**三个准欧拉配置。** 设 $m=n-1$。对 Goel 定理 5.9 留下的三个二字母配置，第 5 节和附录 A 证明了下表的复位长度上界。上界对每个配置的全部成员成立，无须限制奇权状态对的合并距离或最早奇环的深度。字母按附录 A.2 的转移表命名。[配置定义与权重引理](paper/parity.md#cut-mass) · [定理 A.3](paper/parity.md#unconditional-bound)
+
+| 配置 | 无距离条件的上界 | 满足 $(n-1)^2$ 的置换子族 |
+|:---|:---|:---|
+| I、II | $\lfloor5m^2/4\rfloor-m$ | $a$ 或 $b$ 是置换 |
+| III | $\lfloor5m^2/4\rfloor-\lfloor m/2\rfloor$ | $a$ 是置换 |
+
+三个配置也都在从异常状态 $x,y$ 出发、至多 $\lfloor m/2\rfloor$ 步覆盖全图时满足 $(n-1)^2$。对其余成员，猜想的系数 1 仍待证明。配置 II 中有一个无限族，其逐权重最坏代价之和为 $5h^2-2$（$n=2h+1$），而精确复位长度为 $(n-2)^2+1$。该族说明了将不同权重的最坏代价分别相加所造成的损失。[置换判据](paper/parity.md#permutation-bound) · [无限族与逐层精确值](paper/parity.md#orbit-obstruction)
+
+**奇权状态对。** 若正整数平稳向量恰有两个奇数坐标，且某个长 $d$ 的词将这两个状态合并，则去掉一个状态后总权重至多为 $2(n-1)$、且 $2^{d+2}\le n+1$ 时，同样有 $\mathrm{rt}(A)\le(n-1)^2$。也可用短词作用于这两个状态所得的状态对组成非二分图来检验。充分条件和一个无法满足其总权重条件的 16 状态实例均有 Lean 证明。[奇权状态与二次界](paper/parity.md) · [Lean 证明](CernyBounds/Parity.lean)
 
 设 $L$ 为从单点权重起、低于全体状态总权重的不同子集权重数。逆像扩张时，每一步都达到一个更大的权重。对每个整数 $2\le j\le n$，最短复位长度满足
 
@@ -33,8 +42,9 @@ $$
 | [Example.lean](CernyBounds/Example.lean) | 九状态例子的平稳方程、28 步复位词与定理实例 |
 | [Barrier.lean](CernyBounds/Barrier.lean) | 经典例子的全部正平稳向量、402 的限制与 256 步复位词 |
 | [Parity.lean](CernyBounds/Parity.lean) | 奇偶代价估计、短词像图非二分判据以及三循环推论 |
+| [OrbitGrowth.lean](CernyBounds/OrbitGrowth.lean) | 像对上的二染色传播、由原图覆盖推出奇环、等概率平稳向量的一侧权重界 |
 | [RunLengths.lean](CernyBounds/RunLengths.lean) | 16 状态实例在所有正字母概率下的整数权重限制与精确复位阈值 2 |
-| [verify.py](verify.py) | 五个 15 状态实例的合并距离、最短复位词与子集代价，以及三状态双字母表的完整枚举 |
+| [verify.py](verify.py) | 枚举三个固定配置在 4 至 6 状态的 15,696 种有标号转移补全，逐子集核验其中 12,754 个可同步实例。复算附录 A、B 的实例及三状态二字母枚举 |
 
 ## 本地复现
 
