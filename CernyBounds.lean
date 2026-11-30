@@ -4,6 +4,7 @@ import CernyBounds.Example
 import CernyBounds.Parity
 import CernyBounds.OrbitGrowth
 import CernyBounds.JointPath
+import CernyBounds.CoreBudget
 import CernyBounds.RunLengths
 
 open Lean in
@@ -22,7 +23,9 @@ run_cmd do
     ``CernyBounds.RunLengths.remaining_mass, ``CernyBounds.RunLengths.threshold_two,
     ``CernyBounds.constant_on_pair_orbit, ``CernyBounds.odd_orbit_of_cover, ``CernyBounds.half_mass_on_side,
     ``CernyBounds.JointPath.realize, ``CernyBounds.reset_of_joint_path, ``CernyBounds.bonus_pre_defect,
-    ``CernyBounds.PathObstruction.two_gain_nine]
+    ``CernyBounds.PathObstruction.two_gain_nine, ``CernyBounds.outside_size_count,
+    ``CernyBounds.core_delay_sum, ``CernyBounds.half_cycle_budget,
+    ``CernyBounds.two_vertex_sum, ``CernyBounds.two_vertex_budget]
   for result in results do
     for axiomName in ← collectAxioms result do
       unless allowed.contains axiomName do
@@ -49,3 +52,8 @@ run_cmd do
 #print axioms CernyBounds.reset_of_joint_path
 #print axioms CernyBounds.bonus_pre_defect
 #print axioms CernyBounds.PathObstruction.two_gain_nine
+#print axioms CernyBounds.outside_size_count
+#print axioms CernyBounds.core_delay_sum
+#print axioms CernyBounds.half_cycle_budget
+#print axioms CernyBounds.two_vertex_sum
+#print axioms CernyBounds.two_vertex_budget
